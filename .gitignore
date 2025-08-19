@@ -1,0 +1,17 @@
+# Virtual environment
+venv/
+.env
+*.pyc
+__pycache__/
+instance/
+.DS_Store
+
+# Logs
+*.log
+
+# IDE/editor configs
+.vscode/
+.idea/
+
+# Ngrok related files
+ngrok.yml

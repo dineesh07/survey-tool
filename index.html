@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Survey Builder</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; }
+    textarea, input { width: 100%; padding: 10px; margin: 6px 0; font-size: 16px; }
+    button { padding: 10px 16px; font-size: 16px; cursor: pointer; }
+    .q { padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin: 10px 0; background: #f9f9f9; }
+    .opts { margin-left: 20px; }
+  </style>
+</head>
+<body>
+  <h1>AI Survey Builder</h1>
+  <textarea id="topic" rows="3" placeholder="Describe your survey topic..."></textarea>
+  <input id="count" type="number" min="1" max="15" value="5" />
+  <button onclick="generateSurvey()">Generate Survey</button>
+
+  <div id="output"></div>
+
+<script>
+async function generateSurvey() {
+  const topic = document.getElementById('topic').value.trim();
+  const count = parseInt(document.getElementById('count').value || '5', 10);
+  const output = document.getElementById('output');
+  output.innerHTML = "<p>Generating survey...</p>";
+
+  if (!topic) {
+    alert("Please enter a topic");
+    return;
+  }
+
+  try {
+    const res = await fetch('http://127.0.0.1:5000/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, count })
+    });
+
+    const data = await res.json();
+    output.innerHTML = '';
+
+    if (!data.questions) {
+      output.innerHTML = "<p>Error: " + JSON.stringify(data) + "</p>";
+      return;
+    }
+
+    data.questions.forEach((q, i) => {
+      const div = document.createElement('div');
+      div.className = 'q';
+      div.innerHTML = `<b>Q${i + 1}:</b> ${q.question} <br><i>Type:</i> ${q.type || 'text'}`;
+      if (q.options && q.options.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'opts';
+        q.options.forEach(o => {
+          const li = document.createElement('li');
+          li.textContent = o;
+          ul.appendChild(li);
+        });
+        div.appendChild(ul);
+      } else {
+        const inp = document.createElement('input');
+        inp.placeholder = 'Your answer...';
+        div.appendChild(inp);
+      }
+      output.appendChild(div);
+    });
+  } catch (err) {
+    output.innerHTML = "<p>Error: " + err.message + "</p>";
+  }
+}
+</script>
+</body>
+</html>
